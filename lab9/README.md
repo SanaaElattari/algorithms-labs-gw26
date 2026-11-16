@@ -89,8 +89,8 @@ order, are `[0, 1, 1, 2, 1]`. Visit neighbors in the order shown.
 | Vertex removed | Queue afterward | In-degree of `D` |
 |---|---|---|
 | A | `[B, C]` | 2 |
-| B | TODO | TODO |
-| C | TODO | TODO |
+| B | [c] | 1|
+| C | [D] | 0 |
 
 Now add the edge `E -> B`. Which vertices reach the output before the
 algorithm stops? What does the function return?
@@ -131,6 +131,8 @@ processed before that vertex, so one pass over the edges is enough.
 **TODO 1.3:** Give the time and extra-space bounds for Kahn's algorithm in
 terms of `V` vertices and `E` edges, excluding storage for the input graph.
 Briefly explain how often each vertex enters the queue and each edge is checked.
+
+Time is O(V + E). Each vertex enters and leaves the queue at most once. Each edge is checked once when computing the in degrees and once when processing its source. Extra space is O(V) for the in degree array, queue, and output list.
 
 ---
 
@@ -248,12 +250,14 @@ calls, then decide whether the edge is accepted.
 
 | Edge | Roots | Accept? | Total weight |
 |---|---|---|---|
-| `(B, D): 4` | TODO | TODO | TODO |
-| `(A, C): 5` | TODO | TODO | TODO |
-| `(D, E): 6` | TODO | TODO | TODO |
+| `(B, D): 4` | (A,A) | No| 6 |
+| `(A, C): 5` | (A,A) | No | 6 |
+| `(D, E): 6` | (A,E) | Yes | 12|
 
 After checking `(B, D)`, what is `parent[D]`? Explain why a rejected edge
 can still change the parent array. Does Kruskal examine `(C, E): 7`?
+
+After checking (B, D), parent[D] is A. Calling find(D) compresses the path D → C → A, even though the edge is rejected. Kruskal does not examine (C, E): 7 because it stops after accepting four edges, completing the spanning tree.
 
 ### 2.3 Analysis
 
@@ -261,6 +265,9 @@ can still change the parent array. Does Kruskal examine `(C, E): 7`?
 including initialization and sorting. You may use the lecture's amortized
 bound of `O(α(V))` per union-find operation, where `α` grows extremely slowly.
 Which step dominates? What changes if the edges are already sorted?
+
+The total time is O(V + E log E + E α(V)): initialization takes O(V), sorting takes O(E log E), and union-find operations take O(E α(V)). Sorting generally dominates, giving the usual O(E log E) bound for connected graphs with at least two vertices.
+
 
 ---
 
